@@ -67,6 +67,12 @@ destination are handled with the item's choice without asking. Plans saved
 before this option existed use **Overwrite if newer**. The Universal File
 Copier still asks each time.
 
+**Devices plugged in later.** The device and drive list is read again
+whenever the *Add/Edit Item* dialog opens and before each **Browse…**, so a
+phone or USB disk connected after the program started shows up. If a phone
+was unplugged and plugged back in, the browser notices that its folder tree
+is out of date and reloads it. Each plan run also looks the devices up again.
+
 **Running.** A row shows a progress bar while its plan runs; several plans
 can run at the same time. **Status** shows the progress and the log, using
 the same messages as the Universal File Copier log box. Missing local

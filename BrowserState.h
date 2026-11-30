@@ -57,3 +57,34 @@ struct CBrowserState
     std::vector<MtpDeviceInfo>    devices;        // cached device list
     std::vector<TreeNodeSnapshot> treeSnapshot;   // cached tree contents
 };
+
+// ── RefreshBrowserDevices ─────────────────────────────────────────────────────
+// Replaces the cached device list with a freshly enumerated one, so devices
+// plugged in (or removed) since the browser was last opened show up.  The
+// cached tree is kept only if the device it shows is still connected;
+// otherwise the browser starts fresh on its next open.
+inline void RefreshBrowserDevices(CBrowserState& st, const std::vector<MtpDeviceInfo>& devices)
+{
+    if (!st.bInitialized) return;            // first open enumerates anyway
+
+    CString lastId;
+    if (st.nLastDeviceIdx >= 0 && st.nLastDeviceIdx < (int)st.devices.size())
+        lastId = st.devices[st.nLastDeviceIdx].strDeviceId;
+
+    int newIdx = -1;
+    for (int i = 0; i < (int)devices.size(); ++i)
+        if (!lastId.IsEmpty() && devices[i].strDeviceId.CompareNoCase(lastId) == 0) { newIdx = i; break; }
+
+    st.devices = devices;
+    if (newIdx >= 0)
+    {
+        st.nLastDeviceIdx = newIdx;          // same device, same expanded tree
+    }
+    else
+    {
+        st.bInitialized   = false;           // device gone: start over next time
+        st.nLastDeviceIdx = 0;
+        st.treeSnapshot.clear();
+        st.strLastSelDisplayPath.Empty();
+    }
+}

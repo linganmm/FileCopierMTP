@@ -66,7 +66,11 @@ BOOL CMainDlg::OnInitDialog()
 
 void CMainDlg::OnBtnBrowseSrc()
 {
-	m_srcDlg->m_pState = &m_srcState;  // share persistent state with dialog
+    {
+        CWaitCursor wait;   // pick up devices plugged in since the last Browse
+        RefreshBrowserDevices(m_srcState, CWpdHelper::EnumerateDevices());
+    }
+    m_srcDlg->m_pState = &m_srcState;  // share persistent state with dialog
     if (m_srcDlg->DoModal() != IDOK) return;
 
     m_src.bIsLocal        = m_srcDlg->m_bIsLocalDisk;
@@ -83,6 +87,10 @@ void CMainDlg::OnBtnBrowseSrc()
 
 void CMainDlg::OnBtnBrowseDst()
 {
+    {
+        CWaitCursor wait;
+        RefreshBrowserDevices(m_dstState, CWpdHelper::EnumerateDevices());
+    }
     m_dstDlg->m_pState = &m_dstState;
     if (m_dstDlg->DoModal() != IDOK) return;
 

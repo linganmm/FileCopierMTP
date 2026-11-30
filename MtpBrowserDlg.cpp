@@ -97,6 +97,18 @@ BOOL CMtpBrowserDlg::OnInitDialog()
             m_strSelectedDeviceId = m_devices[idx].strDeviceId;
         }
 
+        // A phone that was unplugged and plugged in again keeps its device
+        // ID but gets new object IDs — then the saved tree is stale and is
+        // reloaded from the device.
+        if (idx >= 0 && idx < (int)m_devices.size() && !IsSavedTreeValid())
+        {
+            m_pState->treeSnapshot.clear();
+            m_pState->strLastSelDisplayPath.Empty();
+            LoadDevice(idx);
+            UpdateSelectionCount();
+            return TRUE;
+        }
+
         RestoreTree();
 
         if (!m_pState->strLastSelDisplayPath.IsEmpty())
@@ -305,6 +317,28 @@ void CMtpBrowserDlg::RestoreTree()
 
     if (!toSelect.empty()) m_btnOk.EnableWindow(TRUE);
     UpdateSelectionCount();
+}
+
+// Spot-checks up to three of the deepest saved MTP nodes: each object ID must
+// still resolve to the same name.  Local drives use paths as IDs and are
+// always valid.  An empty snapshot is "invalid" so the device gets loaded.
+bool CMtpBrowserDlg::IsSavedTreeValid()
+{
+    if (!m_pState || m_pState->treeSnapshot.empty()) return false;
+    if (m_bIsLocalDisk) return true;
+
+    int checked = 0;
+    for (auto it = m_pState->treeSnapshot.rbegin();
+         it != m_pState->treeSnapshot.rend() && checked < 3; ++it)
+    {
+        if (it->depth < 1 || it->item.strObjectId.IsEmpty()) continue;
+        ++checked;
+        CString full = m_pWpd->GetFullPath(it->item.strObjectId);
+        int slash = full.ReverseFind(_T('/'));
+        CString name = slash >= 0 ? full.Mid(slash + 1) : full;
+        if (name.CompareNoCase(it->item.strName) != 0) return false;
+    }
+    return true;
 }
 
 // ── OnOK / OnCancel ───────────────────────────────────────────────────────────

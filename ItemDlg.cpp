@@ -55,6 +55,10 @@ BOOL CItemDlg::OnInitDialog()
     }
     if (m_comboModified.GetCurSel() < 0) m_comboModified.SetCurSel(0);
 
+    // Devices plugged in since the program (or this plan dialog) started
+    // must appear in the browsers.
+    RefreshDevices();
+
     m_editExcl.SetLimitText(4096);
     WriteExclusionBox();
     UpdateUi();
@@ -300,6 +304,15 @@ void CItemDlg::ReadExclusionBox()
     m_item.src.excludePatterns = patterns;
 }
 
+void CItemDlg::RefreshDevices(CBrowserState* pOnly)
+{
+    CWaitCursor wait;
+    auto devices = CWpdHelper::EnumerateDevices();
+    for (CBrowserState* p : { m_pSrcState, m_pExclState, m_pDstState })
+        if (p && (!pOnly || p == pOnly))
+            RefreshBrowserDevices(*p, devices);
+}
+
 bool CItemDlg::SourceOk(const CEndpoint& ep)
 {
     return !ep.items.empty();
@@ -337,6 +350,7 @@ void CItemDlg::OnBtnBrowseSrc()
     m_bSrcBrowsed = true;
 
     ReadExclusionBox();                 // keep what was typed
+    RefreshDevices(m_pSrcState);
 
     CMtpBrowserDlg dlg(this);
     dlg.m_bSourceMode = true;
@@ -374,6 +388,7 @@ void CItemDlg::OnBtnBrowseExcl()
         return;
     }
     ReadExclusionBox();                 // keep typed patterns and paths
+    RefreshDevices();                   // source + exclusion trees
 
     // Open the browser where the source is: start from the source tree
     // (already expanded down to the source folders) unless the exclusion
@@ -447,6 +462,7 @@ void CItemDlg::OnBtnBrowseDst()
 {
     // Don't offer a stale "selected path" that has no folder behind it
     if (m_pDstState) m_pDstState->strLastSelDisplayPath.Empty();
+    RefreshDevices(m_pDstState);
 
     CMtpBrowserDlg dlg(this);
     dlg.m_bSourceMode = false;

@@ -70,6 +70,7 @@ private:
     void    CollectSelected(HTREEITEM hItem);
 
     void SaveState();
+    bool IsSavedTreeValid();
     void RestoreTree();
     void SaveTreeNode(HTREEITEM hItem, int depth,
                       std::vector<TreeNodeSnapshot>& out);

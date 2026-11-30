@@ -51,6 +51,7 @@ private:
     CComboBox m_comboModified;
 
     void UpdateUi();
+    void RefreshDevices(CBrowserState* pOnly = nullptr);   // re-enumerate devices / drives
 
     // The Exclusion box is free text: comma-separated conditions, where a
     // "quoted" entry is an exact path (below the device root) and anything
