@@ -23,10 +23,7 @@ void CItemDlg::DoDataExchange(CDataExchange* pDX)
     CDialogEx::DoDataExchange(pDX);
     DDX_Control(pDX, IDC_EDIT_SRC_PATH,    m_editSrc);
     DDX_Control(pDX, IDC_EDIT_DST_PATH,    m_editDst);
-    DDX_Control(pDX, IDC_STATIC_SRC_TYPE,  m_staticSrcType);
-    DDX_Control(pDX, IDC_STATIC_DST_TYPE,  m_staticDstType);
     DDX_Control(pDX, IDC_EDIT_EXCL_PATH,   m_editExcl);
-    DDX_Control(pDX, IDC_STATIC_EXCL_TYPE, m_staticExclType);
     DDX_Control(pDX, IDC_COMBO_CONFLICT,   m_comboConflict);
     DDX_Control(pDX, IDC_COMBO_MODIFIED,   m_comboModified);
     DDX_Control(pDX, IDC_DATE_SINCE,       m_dateSince);
@@ -36,6 +33,16 @@ BOOL CItemDlg::OnInitDialog()
 {
     CDialogEx::OnInitDialog();
     SetWindowText(m_bEditMode ? _T("Edit Item") : _T("Add Item"));
+
+    // Hovering over Source / Destination shows the full list / path
+    if (m_tip.Create(this, TTS_ALWAYSTIP | TTS_NOPREFIX))
+    {
+        m_tip.AddTool(&m_editSrc, _T(""));
+        m_tip.AddTool(&m_editDst, _T(""));
+        m_tip.SetMaxTipWidth(800);                  // enables multi-line text
+        m_tip.SetDelayTime(TTDT_AUTOPOP, 30000);
+        m_tip.Activate(TRUE);
+    }
 
     // Same choices as the "File Conflict" dialog; item data = CONFLICT_* value
     const int policies[] = { CONFLICT_OVERWRITE, CONFLICT_SKIP, CONFLICT_NEWER };
@@ -256,8 +263,6 @@ void CItemDlg::WriteExclusionBox()
         text += p;
     }
     m_editExcl.SetWindowText(text);
-    m_staticExclType.SetWindowText(m_item.src.excludes.empty() ? _T("")
-                                   : (m_item.src.bIsLocal ? _T("[Local]") : _T("[MTP]")));
 }
 
 void CItemDlg::ReadExclusionBox()
@@ -331,6 +336,12 @@ void CItemDlg::OnModifiedChange()
     m_dateSince.EnableWindow(since ? TRUE : FALSE);
 }
 
+BOOL CItemDlg::PreTranslateMessage(MSG* pMsg)
+{
+    if (m_tip.GetSafeHwnd()) m_tip.RelayEvent(pMsg);
+    return CDialogEx::PreTranslateMessage(pMsg);
+}
+
 bool CItemDlg::SourceOk(const CEndpoint& ep)
 {
     return !ep.items.empty();
@@ -349,8 +360,18 @@ void CItemDlg::UpdateUi()
     bool dst  = DestOk(m_item.dst);
     m_editSrc.SetWindowText(src ? m_item.src.strDisplayPath : CString());
     m_editDst.SetWindowText(dst ? m_item.dst.strDisplayPath : CString());
-    m_staticSrcType.SetWindowText(!src ? _T("") : (m_item.src.bIsLocal ? _T("[Local]") : _T("[MTP]")));
-    m_staticDstType.SetWindowText(!dst ? _T("") : (m_item.dst.bIsLocal ? _T("[Local]") : _T("[MTP]")));
+    if (m_tip.GetSafeHwnd())
+    {
+        CString srcTip;
+        if (src)
+        {
+            srcTip.Format(_T("Source (%d item%s):\r\n"), (int)m_item.src.items.size(),
+                          m_item.src.items.size() == 1 ? _T("") : _T("s"));
+            srcTip += PlanFile::FullListText(m_item.src, m_item.src.items);
+        }
+        m_tip.UpdateTipText(srcTip, &m_editSrc);
+        m_tip.UpdateTipText(dst ? m_item.dst.strDisplayPath : CString(), &m_editDst);
+    }
     GetDlgItem(IDC_BTN_BROWSE_EXCL)->EnableWindow(src);
     GetDlgItem(IDC_BTN_CLEAR_EXCL)->EnableWindow(src);
     m_editExcl.EnableWindow(src);

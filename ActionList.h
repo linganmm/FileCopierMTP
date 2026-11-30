@@ -38,6 +38,9 @@ public:
     // subtitle line.
     void SetRowProgress(int row, bool bShow, int percent, const CString& caption);
     void SetButtonText(int row, int button, const CString& text);
+    // Popup text shown while the mouse rests on the row (empty = none;
+    // "\r\n" separates lines)
+    void SetRowTip(int row, const CString& tip);
     void EnableButton(int row, int button, bool bEnable);
 
     int  GetSel() const { return m_sel; }
@@ -57,7 +60,9 @@ protected:
     afx_msg void OnSetFocus(CWnd* pOldWnd);
     afx_msg void OnKillFocus(CWnd* pNewWnd);
     afx_msg void OnSysColorChange();
+    afx_msg void OnMouseMove(UINT nFlags, CPoint point);
     virtual BOOL OnCommand(WPARAM wParam, LPARAM lParam);
+    virtual BOOL PreTranslateMessage(MSG* pMsg);
     DECLARE_MESSAGE_MAP()
 
 private:
@@ -68,6 +73,7 @@ private:
         bool    bProgress = false;
         int     percent   = 0;
         CString caption;
+        CString tip;
         std::vector<std::unique_ptr<CButton>> buttons;
         std::unique_ptr<CProgressCtrl>        progress;
         ~Row();
@@ -76,6 +82,10 @@ private:
     std::vector<std::unique_ptr<Row>> m_rows;
     std::vector<CString> m_labels;
     CString m_emptyText;
+
+    CToolTipCtrl m_tip;
+    int          m_tipRow = -1;       // row whose text the tooltip holds
+    void         ResetTip();
 
     CFont m_font;
     CFont m_fontBold;

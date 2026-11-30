@@ -67,4 +67,5 @@ private:
     void RefreshInfo();
     CString RowTitle(int index) const;
     CString RowSubtitle(int index) const;
+    CString RowTip(int index) const;
 };

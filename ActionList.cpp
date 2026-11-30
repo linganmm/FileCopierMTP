@@ -14,6 +14,7 @@ BEGIN_MESSAGE_MAP(CActionList, CWnd)
     ON_WM_SETFOCUS()
     ON_WM_KILLFOCUS()
     ON_WM_SYSCOLORCHANGE()
+    ON_WM_MOUSEMOVE()
 END_MESSAGE_MAP()
 
 CActionList::Row::~Row()
@@ -42,7 +43,18 @@ BOOL CActionList::Create(const CRect& rc, CWnd* pParent, UINT nID)
                              WS_CHILD | WS_VISIBLE | WS_VSCROLL | WS_TABSTOP |
                              WS_CLIPCHILDREN,
                              rc, pParent, nID);
-    if (ok) UpdateScrollBar();
+    if (ok)
+    {
+        UpdateScrollBar();
+        // One tool for the whole list; its text follows the row under the mouse
+        if (m_tip.Create(this, TTS_ALWAYSTIP | TTS_NOPREFIX))
+        {
+            m_tip.AddTool(this, _T(""));
+            m_tip.SetMaxTipWidth(800);                  // enables multi-line text
+            m_tip.SetDelayTime(TTDT_AUTOPOP, 30000);
+            m_tip.Activate(TRUE);
+        }
+    }
     return ok;
 }
 
@@ -138,6 +150,7 @@ void CActionList::DeleteRow(int row)
     for (auto& b : m_rows[row]->buttons)
         if (pFocus && pFocus->GetSafeHwnd() == b->GetSafeHwnd()) focusInRow = true;
 
+    ResetTip();
     m_rows.erase(m_rows.begin() + row);      // rows below move up
 
     int oldSel = m_sel;
@@ -152,6 +165,7 @@ void CActionList::DeleteRow(int row)
 
 void CActionList::DeleteAllRows()
 {
+    ResetTip();
     m_rows.clear();
     m_sel = -1;
     m_scroll = 0;
@@ -198,6 +212,41 @@ void CActionList::SetButtonText(int row, int button, const CString& text)
     CString cur;
     btns[button]->GetWindowText(cur);
     if (cur != text) btns[button]->SetWindowText(text);
+}
+
+void CActionList::SetRowTip(int row, const CString& tip)
+{
+    if (row < 0 || row >= GetCount()) return;
+    m_rows[row]->tip = tip;
+    if (row == m_tipRow) ResetTip();
+}
+
+void CActionList::ResetTip()
+{
+    m_tipRow = -1;
+    if (m_tip.GetSafeHwnd())
+    {
+        m_tip.Pop();
+        m_tip.UpdateTipText(_T(""), this);
+    }
+}
+
+BOOL CActionList::PreTranslateMessage(MSG* pMsg)
+{
+    if (m_tip.GetSafeHwnd()) m_tip.RelayEvent(pMsg);
+    return CWnd::PreTranslateMessage(pMsg);
+}
+
+void CActionList::OnMouseMove(UINT nFlags, CPoint point)
+{
+    int row = HitRow(point);
+    if (row != m_tipRow && m_tip.GetSafeHwnd())
+    {
+        m_tip.Pop();
+        m_tipRow = row;
+        m_tip.UpdateTipText(row >= 0 ? (LPCTSTR)m_rows[row]->tip : _T(""), this);
+    }
+    CWnd::OnMouseMove(nFlags, point);
 }
 
 void CActionList::EnableButton(int row, int button, bool bEnable)

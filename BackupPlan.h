@@ -93,6 +93,10 @@ namespace PlanFile
     // "Pixel 8 / Internal shared storage/Backup" for a destination.
     CString ListDisplay(const CEndpoint& ep, const std::vector<CSourceItem>& list);
     CString DestDisplay(const CEndpoint& ep);
+    // Every item of the list on its own line ("Data (D:) / Users\Me\A"),
+    // for tooltips; at most nMaxLines lines plus "... and N more".
+    CString FullListText(const CEndpoint& ep, const std::vector<CSourceItem>& list,
+                         int nMaxLines = 40);
 
     std::vector<CCopyTask> ToTasks(const CBackupPlan& plan);
 

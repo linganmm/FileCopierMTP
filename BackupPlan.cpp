@@ -169,6 +169,27 @@ CString ListDisplay(const CEndpoint& ep, const std::vector<CSourceItem>& list)
     return s;
 }
 
+CString FullListText(const CEndpoint& ep, const std::vector<CSourceItem>& list, int nMaxLines)
+{
+    CString text;
+    int n = (int)list.size();
+    for (int i = 0; i < n && i < nMaxLines; ++i)
+    {
+        const CSourceItem& it = list[i];
+        CString where = !it.strSubPath.IsEmpty()   ? it.strSubPath
+                      : !it.strLocalPath.IsEmpty() ? it.strLocalPath : it.strName;
+        if (!text.IsEmpty()) text += _T("\r\n");
+        text += ep.strDeviceName.IsEmpty() ? where : ep.strDeviceName + _T(" / ") + where;
+    }
+    if (n > nMaxLines)
+    {
+        CString more;
+        more.Format(_T("\r\n\u2026 and %d more"), n - nMaxLines);
+        text += more;
+    }
+    return text;
+}
+
 CString DestDisplay(const CEndpoint& ep)
 {
     CString where = !ep.strSubPath.IsEmpty() ? ep.strSubPath : ep.strLocalPath;

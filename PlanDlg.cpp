@@ -51,7 +51,10 @@ BOOL CPlanDlg::OnInitDialog()
                         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);   // tab order
 
     for (int i = 0; i < (int)m_plan.items.size(); ++i)
+    {
         m_list.AddRow(RowTitle(i), RowSubtitle(i));
+        m_list.SetRowTip(i, RowTip(i));
+    }
 
     RefreshInfo();
     return TRUE;
@@ -74,6 +77,48 @@ CString CPlanDlg::RowTitle(int index) const
     return s;
 }
 
+// Everything about one item, for the popup shown while hovering its row
+CString CPlanDlg::RowTip(int index) const
+{
+    const CPlanItem& it  = m_plan.items[index];
+    const CEndpoint& src = it.src;
+    CString tip, line;
+
+    // Source
+    line.Format(_T("Source (%d item%s):\r\n"), (int)src.items.size(),
+                src.items.size() == 1 ? _T("") : _T("s"));
+    tip = line + PlanFile::FullListText(src, src.items);
+
+    // Exclusions: exact paths, then name patterns
+    tip += _T("\r\n\r\nExclusion:");
+    if (src.excludes.empty() && src.excludePatterns.empty())
+        tip += _T(" (none)");
+    else
+    {
+        if (!src.excludes.empty())
+            tip += _T("\r\n") + PlanFile::FullListText(src, src.excludes, 20);
+        if (!src.excludePatterns.empty())
+        {
+            CString pats;
+            for (auto& p : src.excludePatterns)
+            {
+                if (!pats.IsEmpty()) pats += _T(", ");
+                pats += p;
+            }
+            tip += _T("\r\nPatterns: ") + pats;
+        }
+    }
+
+    // Destination
+    tip += _T("\r\n\r\nDestination:\r\n") + PlanFile::DestDisplay(it.dst);
+
+    // Options
+    tip += _T("\r\n\r\nIf file exists: ") + ConflictPolicyName(it.nOnConflict);
+    CString mod = ModifiedFilterText(it.nModifiedWithin, it.strModifiedSince);
+    tip += _T("\r\nModified: ") + (mod.IsEmpty() ? CString(_T("any time")) : mod);
+    return tip;
+}
+
 CString CPlanDlg::RowSubtitle(int index) const
 {
     const CPlanItem& it = m_plan.items[index];
@@ -87,7 +132,10 @@ CString CPlanDlg::RowSubtitle(int index) const
 void CPlanDlg::RefreshRows(int fromIndex)
 {
     for (int i = max(0, fromIndex); i < (int)m_plan.items.size(); ++i)
+    {
         m_list.SetRowText(i, RowTitle(i), RowSubtitle(i));
+        m_list.SetRowTip(i, RowTip(i));
+    }
 }
 
 void CPlanDlg::RefreshInfo()
@@ -121,6 +169,7 @@ void CPlanDlg::OnBtnAddItem()
     m_plan.items.push_back(dlg.m_item);
     int i = (int)m_plan.items.size() - 1;
     m_list.AddRow(RowTitle(i), RowSubtitle(i));
+    m_list.SetRowTip(i, RowTip(i));
     m_list.SetSel(i);
 }
 
@@ -133,6 +182,7 @@ void CPlanDlg::EditItem(int index)
 
     m_plan.items[index] = dlg.m_item;
     m_list.SetRowText(index, RowTitle(index), RowSubtitle(index));
+    m_list.SetRowTip(index, RowTip(index));
 }
 
 void CPlanDlg::DeleteItem(int index)

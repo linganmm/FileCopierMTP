@@ -27,6 +27,7 @@ protected:
     virtual BOOL OnInitDialog();
     virtual void DoDataExchange(CDataExchange* pDX);
     virtual void OnOK();
+    virtual BOOL PreTranslateMessage(MSG* pMsg);
 
     afx_msg void OnBtnBrowseSrc();
     afx_msg void OnBtnBrowseDst();
@@ -44,10 +45,8 @@ private:
 
     CEdit   m_editSrc;
     CEdit   m_editDst;
-    CStatic m_staticSrcType;
-    CStatic m_staticDstType;
     CEdit   m_editExcl;
-    CStatic m_staticExclType;
+    CToolTipCtrl m_tip;                 // full source list / destination on hover
     CComboBox m_comboConflict;
     CComboBox m_comboModified;
     CDateTimeCtrl m_dateSince;          // calendar for "since date..."

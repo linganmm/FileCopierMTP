@@ -207,8 +207,7 @@ CAPTION "Add Item"
 FONT 9, "Segoe UI", 400, 0, 0x1
 BEGIN
     LTEXT       "Source:", IDC_STATIC_SRC_LABEL,  8, 12, 36, 10
-    LTEXT       "",        IDC_STATIC_SRC_TYPE,   46, 12, 36, 10
-    EDITTEXT    IDC_EDIT_SRC_PATH, 84, 10, 300, 14,
+    EDITTEXT    IDC_EDIT_SRC_PATH, 56, 10, 328, 14,
                 ES_AUTOHSCROLL | ES_READONLY | WS_TABSTOP
     PUSHBUTTON  "Browse...", IDC_BTN_BROWSE_SRC, 390, 9, 62, 16
 
@@ -216,16 +215,14 @@ BEGIN
     // comma-separated; "quoted" = exact path, otherwise a regular expression
     // matched against file / folder names
     LTEXT       "Exclusion:", IDC_STATIC_EXCL_LABEL, 8, 32, 40, 10
-    LTEXT       "",           IDC_STATIC_EXCL_TYPE,  50, 32, 32, 10
-    EDITTEXT    IDC_EDIT_EXCL_PATH, 84, 30, 234, 14, ES_AUTOHSCROLL | WS_TABSTOP
+    EDITTEXT    IDC_EDIT_EXCL_PATH, 56, 30, 262, 14, ES_AUTOHSCROLL | WS_TABSTOP
     PUSHBUTTON  "Clear",     IDC_BTN_CLEAR_EXCL,  322, 29, 62, 16
     PUSHBUTTON  "Browse...", IDC_BTN_BROWSE_EXCL, 390, 29, 62, 16
     LTEXT       "Comma-separated. ""Quoted"" = exact path (Browse... adds them). Others = name patterns, regex or wildcards, matched with or without the extension, e.g.  A.*B,  *.tmp",
-                IDC_STATIC_EXCL_HINT, 84, 46, 368, 16
+                IDC_STATIC_EXCL_HINT, 56, 46, 396, 16
 
     LTEXT       "Destination:", IDC_STATIC_DST_LABEL, 8, 68, 44, 10
-    LTEXT       "",             IDC_STATIC_DST_TYPE,  54, 68, 30, 10
-    EDITTEXT    IDC_EDIT_DST_PATH, 84, 66, 300, 14,
+    EDITTEXT    IDC_EDIT_DST_PATH, 56, 66, 328, 14,
                 ES_AUTOHSCROLL | ES_READONLY | WS_TABSTOP
     PUSHBUTTON  "Browse...", IDC_BTN_BROWSE_DST, 390, 65, 62, 16
 
