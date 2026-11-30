@@ -33,8 +33,35 @@ CString ModifiedWithinName(int nCode)
     case MODIFIED_DAY:   return _T("1 day");
     case MODIFIED_WEEK:  return _T("1 week");
     case MODIFIED_MONTH: return _T("1 month");
+    case MODIFIED_SINCE: return _T("since date...");
     default:             return _T("");
     }
+}
+
+CString ModifiedFilterText(int nCode, const CString& strSince)
+{
+    if (nCode == MODIFIED_SINCE) return _T("since ") + strSince;
+    if (nCode == MODIFIED_DAY || nCode == MODIFIED_WEEK || nCode == MODIFIED_MONTH)
+        return _T("within the last ") + ModifiedWithinName(nCode);
+    return CString();
+}
+
+bool ParseIsoDate(const CString& s, SYSTEMTIME& st)
+{
+    int y = 0, m = 0, d = 0;
+    if (swscanf_s(s.GetString(), L"%d-%d-%d", &y, &m, &d) != 3) return false;
+    if (y < 1601 || y > 30827 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+    st = SYSTEMTIME{};
+    st.wYear = (WORD)y; st.wMonth = (WORD)m; st.wDay = (WORD)d;
+    FILETIME ft;                                   // rejects e.g. 2026-02-30
+    return SystemTimeToFileTime(&st, &ft) != FALSE;
+}
+
+CString FormatIsoDate(const SYSTEMTIME& st)
+{
+    CString s;
+    s.Format(_T("%04u-%02u-%02u"), st.wYear, st.wMonth, st.wDay);
+    return s;
 }
 
 CString ConflictPolicyName(int nPolicy)
@@ -358,9 +385,17 @@ static bool ShouldOverwrite(FILETIME ftSrc, FILETIME ftDst)
     return CompareFileTime(&ftSrc, &ftDst) > 0;   // src > dst → src is newer
 }
 
-// Cutoff for "modified within": now minus a day / week / calendar month (UTC)
-static bool ComputeCutoff(int code, FILETIME& ft)
+// Cutoff for "modified within": now minus a day / week / calendar month, or
+// local midnight at the start of the picked date (always returned as UTC)
+static bool ComputeCutoff(int code, const CString& strSince, FILETIME& ft)
 {
+    if (code == MODIFIED_SINCE)
+    {
+        SYSTEMTIME local, utc;
+        if (!ParseIsoDate(strSince, local)) return false;
+        if (!TzSpecificLocalTimeToSystemTime(nullptr, &local, &utc)) return false;
+        return SystemTimeToFileTime(&utc, &ft) != FALSE;
+    }
     if (code != MODIFIED_DAY && code != MODIFIED_WEEK && code != MODIFIED_MONTH) return false;
     SYSTEMTIME st;
     GetSystemTime(&st);
@@ -400,7 +435,9 @@ std::vector<FlatFile> CCopyJob::BuildFileList(const CCopyTask& t, CWpdHelper* pW
             PostError(_T("Invalid exclusion pattern ignored: ") + p);
         }
     }
-    f.bCutoff = ComputeCutoff(t.nModifiedWithin, f.ftCutoff);
+    f.bCutoff = ComputeCutoff(t.nModifiedWithin, t.strModifiedSince, f.ftCutoff);
+    if (t.nModifiedWithin == MODIFIED_SINCE && !f.bCutoff)
+        PostError(_T("Invalid \"modified since\" date ignored: ") + t.strModifiedSince);
 
     std::vector<FlatFile> all;
     for (auto& item : t.src.items)
@@ -420,8 +457,9 @@ std::vector<FlatFile> CCopyJob::BuildFileList(const CCopyTask& t, CWpdHelper* pW
     if (f.nOlderSkipped > 0)
     {
         CString s;
-        s.Format(_T("  %d file(s) not modified within the last %s were skipped"),
-                 f.nOlderSkipped, (LPCTSTR)ModifiedWithinName(t.nModifiedWithin));
+        s.Format(_T("  %d file(s) not modified %s were skipped"),
+                 f.nOlderSkipped,
+                 (LPCTSTR)ModifiedFilterText(t.nModifiedWithin, t.strModifiedSince));
         PostLog(s);
     }
     return all;
@@ -482,7 +520,8 @@ void CCopyJob::Run()
         if (t.nOnConflict != 0)
             PostLog(_T("  If file exists: ") + ConflictPolicyName(t.nOnConflict));
         if (t.nModifiedWithin != MODIFIED_ANY)
-            PostLog(_T("  Only files modified within the last ") + ModifiedWithinName(t.nModifiedWithin));
+            PostLog(_T("  Only files modified ") +
+                    ModifiedFilterText(t.nModifiedWithin, t.strModifiedSince));
         if (!t.src.excludePatterns.empty())
         {
             CString pats;

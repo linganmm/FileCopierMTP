@@ -236,8 +236,11 @@ BEGIN
 
     // Only copy files modified within the period (blank = all files)
     LTEXT       "Modified within:", IDC_STATIC_MODIFIED_LABEL, 220, 90, 60, 10
-    COMBOBOX    IDC_COMBO_MODIFIED, 282, 88, 102, 70,
+    COMBOBOX    IDC_COMBO_MODIFIED, 282, 88, 78, 80,
                 CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    // Date for "since date..." — the drop-down button opens a calendar
+    CONTROL     "", IDC_DATE_SINCE, "SysDateTimePick32",
+                DTS_SHORTDATEFORMAT | WS_TABSTOP, 364, 88, 88, 14
 
     DEFPUSHBUTTON "OK",     IDOK,     316, 112, 66, 16
     PUSHBUTTON    "Cancel", IDCANCEL, 386, 112, 66, 16

@@ -57,8 +57,9 @@ expressions are reported when you click OK. **Clear** empties the box.
 **Modified within** (*Add/Edit Item* dialog). Blank by default, which copies
 every file except the excluded ones. Choose **1 day**, **1 week** or
 **1 month** (a calendar month) to copy only files whose last-modified time is
-within that period before the run starts. A file whose time can't be read is
-copied.
+within that period before the run starts. Choose **since date…** and pick a
+day in the calendar next to it to copy only files modified on or after that
+day (from midnight, local time). A file whose time can't be read is copied.
 
 **If file exists** (*Add/Edit Item* dialog). Each item has a dropdown —
 **Overwrite**, **Skip** or **Overwrite if newer** (the default) — matching the
@@ -117,7 +118,8 @@ saved.
         "excludePatterns": [ "A.*B", ".*\\.tmp" ]
       },
       "onConflict": "overwriteIfNewer",
-      "modifiedWithin": "week",
+      "modifiedWithin": "since",
+      "modifiedSince": "2026-11-01",
       "destination": {
         "type": "local",
         "deviceName": "Data (D:)",

@@ -22,7 +22,8 @@
 //          "excludePatterns": [ "A.*B", "\\.tmp$" ]  ← regexes on file/folder names
 //        },
 //        "onConflict": "overwrite" | "skip" | "overwriteIfNewer",
-//        "modifiedWithin": "day" | "week" | "month"   (omitted = any time)
+//        "modifiedWithin": "day" | "week" | "month" | "since"  (omitted = any time)
+//        "modifiedSince":  "2026-11-01"   (with "since": on or after this local date)
 //        "destination": { "type": "local", "deviceName": "Data (D:)",
 //                         "subPath": "Backup\\Phone" }
 //      }
@@ -41,6 +42,7 @@ struct CPlanItem
     int nOnConflict = CONFLICT_NEWER;   // CONFLICT_OVERWRITE / _SKIP / _NEWER
     // Only copy files modified within this period (MODIFIED_ANY = all files)
     int nModifiedWithin = MODIFIED_ANY;
+    CString strModifiedSince;           // "YYYY-MM-DD" when MODIFIED_SINCE
 };
 
 struct CBackupPlan

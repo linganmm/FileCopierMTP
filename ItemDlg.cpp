@@ -6,6 +6,7 @@ BEGIN_MESSAGE_MAP(CItemDlg, CDialogEx)
     ON_BN_CLICKED(IDC_BTN_BROWSE_DST,  &CItemDlg::OnBtnBrowseDst)
     ON_BN_CLICKED(IDC_BTN_BROWSE_EXCL, &CItemDlg::OnBtnBrowseExcl)
     ON_BN_CLICKED(IDC_BTN_CLEAR_EXCL,  &CItemDlg::OnBtnClearExcl)
+    ON_CBN_SELCHANGE(IDC_COMBO_MODIFIED, &CItemDlg::OnModifiedChange)
 END_MESSAGE_MAP()
 
 CItemDlg::CItemDlg(CBrowserState* pSrcState, CBrowserState* pExclState,
@@ -28,6 +29,7 @@ void CItemDlg::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_STATIC_EXCL_TYPE, m_staticExclType);
     DDX_Control(pDX, IDC_COMBO_CONFLICT,   m_comboConflict);
     DDX_Control(pDX, IDC_COMBO_MODIFIED,   m_comboModified);
+    DDX_Control(pDX, IDC_DATE_SINCE,       m_dateSince);
 }
 
 BOOL CItemDlg::OnInitDialog()
@@ -46,7 +48,8 @@ BOOL CItemDlg::OnInitDialog()
     if (m_comboConflict.GetCurSel() < 0) m_comboConflict.SetCurSel(2);   // Overwrite if newer
 
     // "Modified within": blank (= any time, the default), 1 day, 1 week, 1 month
-    const int periods[] = { MODIFIED_ANY, MODIFIED_DAY, MODIFIED_WEEK, MODIFIED_MONTH };
+    const int periods[] = { MODIFIED_ANY, MODIFIED_DAY, MODIFIED_WEEK, MODIFIED_MONTH,
+                            MODIFIED_SINCE };
     for (int p : periods)
     {
         int i = m_comboModified.AddString(ModifiedWithinName(p));
@@ -54,6 +57,13 @@ BOOL CItemDlg::OnInitDialog()
         if (p == m_item.nModifiedWithin) m_comboModified.SetCurSel(i);
     }
     if (m_comboModified.GetCurSel() < 0) m_comboModified.SetCurSel(0);
+
+    // Calendar date: the saved one, otherwise today
+    SYSTEMTIME st;
+    if (!ParseIsoDate(m_item.strModifiedSince, st)) ::GetLocalTime(&st);
+    st.wHour = st.wMinute = st.wSecond = st.wMilliseconds = 0;
+    m_dateSince.SetTime(&st);
+    OnModifiedChange();
 
     // Devices plugged in since the program (or this plan dialog) started
     // must appear in the browsers.
@@ -313,6 +323,14 @@ void CItemDlg::RefreshDevices(CBrowserState* pOnly)
             RefreshBrowserDevices(*p, devices);
 }
 
+// The date picker is only used with "since date..."
+void CItemDlg::OnModifiedChange()
+{
+    int sel = m_comboModified.GetCurSel();
+    bool since = sel >= 0 && (int)m_comboModified.GetItemData(sel) == MODIFIED_SINCE;
+    m_dateSince.EnableWindow(since ? TRUE : FALSE);
+}
+
 bool CItemDlg::SourceOk(const CEndpoint& ep)
 {
     return !ep.items.empty();
@@ -537,5 +555,18 @@ void CItemDlg::OnOK()
     m_item.nOnConflict = sel >= 0 ? (int)m_comboConflict.GetItemData(sel) : CONFLICT_NEWER;
     sel = m_comboModified.GetCurSel();
     m_item.nModifiedWithin = sel >= 0 ? (int)m_comboModified.GetItemData(sel) : MODIFIED_ANY;
+    m_item.strModifiedSince.Empty();
+    if (m_item.nModifiedWithin == MODIFIED_SINCE)
+    {
+        SYSTEMTIME st = {};
+        if (m_dateSince.GetTime(&st) != GDT_VALID)
+        {
+            MessageBox(_T("Please pick a date for \"since date...\"."), _T("Modified within"),
+                       MB_ICONWARNING);
+            m_dateSince.SetFocus();
+            return;
+        }
+        m_item.strModifiedSince = FormatIsoDate(st);
+    }
     CDialogEx::OnOK();
 }

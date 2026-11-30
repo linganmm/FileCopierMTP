@@ -32,6 +32,7 @@ protected:
     afx_msg void OnBtnBrowseDst();
     afx_msg void OnBtnBrowseExcl();
     afx_msg void OnBtnClearExcl();
+    afx_msg void OnModifiedChange();
     DECLARE_MESSAGE_MAP()
 
 private:
@@ -49,6 +50,7 @@ private:
     CStatic m_staticExclType;
     CComboBox m_comboConflict;
     CComboBox m_comboModified;
+    CDateTimeCtrl m_dateSince;          // calendar for "since date..."
 
     void UpdateUi();
     void RefreshDevices(CBrowserState* pOnly = nullptr);   // re-enumerate devices / drives

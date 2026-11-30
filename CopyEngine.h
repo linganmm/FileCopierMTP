@@ -79,11 +79,19 @@ struct CCopyTask
     int nOnConflict = 0;
     // Only copy files modified within this period (MODIFIED_ANY = no limit)
     int nModifiedWithin = 0;
+    // With MODIFIED_SINCE: copy files modified on or after this local date,
+    // "YYYY-MM-DD"
+    CString strModifiedSince;
 };
 
 // "Modified within" choices for CCopyTask::nModifiedWithin
-enum { MODIFIED_ANY = 0, MODIFIED_DAY = 1, MODIFIED_WEEK = 2, MODIFIED_MONTH = 3 };
-CString ModifiedWithinName(int nCode);          // "", "1 day", "1 week", "1 month"
+enum { MODIFIED_ANY = 0, MODIFIED_DAY = 1, MODIFIED_WEEK = 2, MODIFIED_MONTH = 3, MODIFIED_SINCE = 4 };   // since a date picked in the calendar
+CString ModifiedWithinName(int nCode);          // "", "1 day", "1 week", "1 month", "since date..."
+// "within the last 1 week" / "since 2026-11-01" / "" — for logs and lists
+CString ModifiedFilterText(int nCode, const CString& strSince);
+// "YYYY-MM-DD" <-> SYSTEMTIME (date part only)
+bool    ParseIsoDate(const CString& s, SYSTEMTIME& st);
+CString FormatIsoDate(const SYSTEMTIME& st);
 
 // Filter applied while a source item is expanded into files
 struct CExpandFilter

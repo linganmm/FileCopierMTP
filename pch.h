@@ -5,6 +5,7 @@
 #include <afxext.h>
 #include <afxdlgs.h>
 #include <afxcmn.h>
+#include <afxdtctl.h>
 #include <afxmt.h>
 #include <afxdialogex.h>
 

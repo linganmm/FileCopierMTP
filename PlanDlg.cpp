@@ -80,7 +80,8 @@ CString CPlanDlg::RowSubtitle(int index) const
     return _T("\u2192  ") + PlanFile::DescribeEndpoint(it.dst) +
            _T("     [if file exists: ") + ConflictPolicyName(it.nOnConflict) +
            (it.nModifiedWithin == MODIFIED_ANY ? CString()
-            : _T(", modified within ") + ModifiedWithinName(it.nModifiedWithin)) + _T("]");
+            : _T(", modified ") + ModifiedFilterText(it.nModifiedWithin, it.strModifiedSince)) +
+           _T("]");
 }
 
 void CPlanDlg::RefreshRows(int fromIndex)

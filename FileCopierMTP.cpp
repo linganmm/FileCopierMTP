@@ -37,7 +37,8 @@ CFileCopierMTPApp::CFileCopierMTPApp() {}
 
 BOOL CFileCopierMTPApp::InitInstance()
 {
-    INITCOMMONCONTROLSEX icc = { sizeof(icc), ICC_WIN95_CLASSES | ICC_STANDARD_CLASSES };
+    INITCOMMONCONTROLSEX icc = { sizeof(icc), ICC_WIN95_CLASSES | ICC_STANDARD_CLASSES |
+                                                     ICC_DATE_CLASSES };
     ::InitCommonControlsEx(&icc);
 
     CWinApp::InitInstance();

@@ -91,6 +91,7 @@
 #define IDC_STATIC_EXCL_HINT        4308
 #define IDC_STATIC_MODIFIED_LABEL   4309
 #define IDC_COMBO_MODIFIED          4310   // "Modified within:" (blank = any time)
+#define IDC_DATE_SINCE              4311   // calendar date for "since date..."
 
 // ── Item dialog controls (re-uses the main dialog's source/dest IDs) ────────
 //    IDC_EDIT_SRC_PATH, IDC_BTN_BROWSE_SRC, IDC_EDIT_DST_PATH, IDC_BTN_BROWSE_DST,
@@ -130,7 +131,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE    129
 #define _APS_NEXT_COMMAND_VALUE     32790
-#define _APS_NEXT_CONTROL_VALUE     4311
+#define _APS_NEXT_CONTROL_VALUE     4312
 #define _APS_NEXT_SYMED_VALUE       101
 #endif
 #endif

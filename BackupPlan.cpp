@@ -179,7 +179,8 @@ std::vector<CCopyTask> ToTasks(const CBackupPlan& plan)
 {
     std::vector<CCopyTask> tasks;
     for (auto& it : plan.items)
-        tasks.push_back(CCopyTask{ it.src, it.dst, it.nOnConflict, it.nModifiedWithin });
+        tasks.push_back(CCopyTask{ it.src, it.dst, it.nOnConflict, it.nModifiedWithin,
+                                   it.strModifiedSince });
     return tasks;
 }
 
@@ -339,7 +340,12 @@ bool Save(const CBackupPlan& plan, const CString& path, CString& err)
         o.Set(L"onConflict",  Value(it.nOnConflict == CONFLICT_OVERWRITE ? L"overwrite"
                                   : it.nOnConflict == CONFLICT_SKIP      ? L"skip"
                                                                          : L"overwriteIfNewer"));
-        if (it.nModifiedWithin != MODIFIED_ANY)
+        if (it.nModifiedWithin == MODIFIED_SINCE)
+        {
+            o.Set(L"modifiedWithin", Value(L"since"));
+            o.Set(L"modifiedSince",  Value(W(it.strModifiedSince)));
+        }
+        else if (it.nModifiedWithin != MODIFIED_ANY)
             o.Set(L"modifiedWithin", Value(it.nModifiedWithin == MODIFIED_DAY  ? L"day"
                                          : it.nModifiedWithin == MODIFIED_WEEK ? L"week"
                                                                                : L"month"));
@@ -469,6 +475,15 @@ bool Load(const CString& path, CBackupPlan& plan, CString& err)
                              : mw == L"week"  ? MODIFIED_WEEK
                              : mw == L"month" ? MODIFIED_MONTH
                                               : MODIFIED_ANY;
+        if (mw == L"since")
+        {
+            SYSTEMTIME st;
+            item.strModifiedSince = C(v.GetString(L"modifiedSince"));
+            if (ParseIsoDate(item.strModifiedSince, st))
+                item.nModifiedWithin = MODIFIED_SINCE;
+            else
+                item.strModifiedSince.Empty();        // bad date → no limit
+        }
         std::wstring oc = v.GetString(L"onConflict", L"overwriteIfNewer");
         item.nOnConflict = oc == L"overwrite" ? CONFLICT_OVERWRITE
                          : oc == L"skip"      ? CONFLICT_SKIP
