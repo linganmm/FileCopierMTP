@@ -136,6 +136,7 @@
     <ClInclude Include="ConflictDialog.h" />
     <ClInclude Include="WpdHelper.h" />
     <ClInclude Include="CopyEngine.h" />
+    <ClInclude Include="NamePattern.h" />
     <ClInclude Include="JsonLite.h" />
     <ClInclude Include="BackupPlan.h" />
     <ClInclude Include="PlanEntry.h" />

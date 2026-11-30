@@ -220,7 +220,7 @@ BEGIN
     EDITTEXT    IDC_EDIT_EXCL_PATH, 84, 30, 234, 14, ES_AUTOHSCROLL | WS_TABSTOP
     PUSHBUTTON  "Clear",     IDC_BTN_CLEAR_EXCL,  322, 29, 62, 16
     PUSHBUTTON  "Browse...", IDC_BTN_BROWSE_EXCL, 390, 29, 62, 16
-    LTEXT       "Comma-separated. ""Quoted"" entries are exact paths (Browse... adds them); others are regular expressions on file/folder names, e.g.  A.*B",
+    LTEXT       "Comma-separated. ""Quoted"" = exact path (Browse... adds them). Others = name patterns, regex or wildcards, matched with or without the extension, e.g.  A.*B,  *.tmp",
                 IDC_STATIC_EXCL_HINT, 84, 46, 368, 16
 
     LTEXT       "Destination:", IDC_STATIC_DST_LABEL, 8, 68, 44, 10

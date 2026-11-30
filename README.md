@@ -43,11 +43,18 @@ and holds comma-separated conditions:
   everything under it, without being scanned. Example: source `A\` with
   sub-folders `a1\`, `a2\`, `a3\` and exclusion `"…\A\a3"` copies `A\a1`
   and `A\a2` only.
-* Other entries are **regular expressions** matched against the whole name of
-  every file and folder below the source. Matching is case-insensitive and
-  uses ECMAScript syntax. `A.*B` skips names that start with `A` and end with
-  `B`; `.*\.tmp` skips `.tmp` files. A folder whose name matches is skipped
-  with everything under it.
+* Other entries are **name patterns**, checked against every file and folder
+  name below the source. Matching is case-insensitive.
+  * A pattern must match the whole name, **or the name without its
+    extension**. `A.*B` skips "AxyB" and "AxyB.txt", but not "xAB" or
+    "ABc.txt".
+  * Patterns are regular expressions (ECMAScript), and **wildcards also work**.
+    `*` and `?` at the start or after a plain character are wildcards
+    (`*.tmp`, `IMG_*`, `~$*`, `file?.txt`). After `.`, `)`, `]` or an escaped
+    character they keep their regex meaning (`A.*B`, `(ab)*`, `\d+`). `^`
+    and `$` are anchors only at the start and end.
+  * A folder whose name matches is skipped with everything under it.
+  * The run log lists up to 20 of the names each item skipped.
 * Commas inside `()`, `[]` or `{}` (as in `x{1,3}`) do not split a condition;
   `\,` gives a literal comma.
 

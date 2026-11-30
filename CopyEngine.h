@@ -6,6 +6,7 @@
 
 #include <atomic>
 #include <regex>
+#include "NamePattern.h"
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Copy engine shared by the "Universal File Copier" dialog and by backup-plan
@@ -101,9 +102,11 @@ struct CExpandFilter
     bool     bCutoff  = false;            // skip files modified before ftCutoff
     FILETIME ftCutoff = {};               // UTC
     int      nPatternSkipped = 0;         // files/folders left out by patterns
+    std::vector<CString> patternSamples;  // first few of them, for the log
     int      nOlderSkipped   = 0;         // files left out by the date limit
 
     bool NameExcluded(const CString& name) const;
+    void NotePatternSkip(const CString& what);     // count + remember a few for the log
     bool TooOld(const FILETIME& ftModified) const;   // unknown (zero) time → not too old
 };
 

@@ -265,8 +265,14 @@ bool CExpandFilter::NameExcluded(const CString& name) const
     if (patterns.empty()) return false;
     std::wstring n(name.GetString());
     for (auto& re : patterns)
-        if (std::regex_match(n, re)) return true;
+        if (NamePattern::Matches(re, n)) return true;   // whole name or name without extension
     return false;
+}
+
+void CExpandFilter::NotePatternSkip(const CString& what)
+{
+    ++nPatternSkipped;
+    if (patternSamples.size() < 20) patternSamples.push_back(what);
 }
 
 bool CExpandFilter::TooOld(const FILETIME& ft) const
@@ -295,7 +301,7 @@ std::vector<FlatFile> CCopyJob::ExpandItem(const CSourceItem& item, CWpdHelper* 
         std::wstring self = pWpd ? std::wstring(item.strObjectId.GetString())
                                  : LocalKey(item.strLocalPath.IsEmpty() ? item.strObjectId : item.strLocalPath);
         if (f->excl.count(self)) return result;
-        if (f->NameExcluded(item.strName)) { ++f->nPatternSkipped; return result; }
+        if (f->NameExcluded(item.strName)) { f->NotePatternSkip(item.strName); return result; }
     }
 
     if (!item.bIsFolder)
@@ -319,7 +325,7 @@ std::vector<FlatFile> CCopyJob::ExpandItem(const CSourceItem& item, CWpdHelper* 
         if (f && (!f->excl.empty() || !f->patterns.empty()))
             skip = [f](const MtpNode& n) {
                 if (f->excl.count(std::wstring(n.strObjectId.GetString()))) return true;
-                if (f->NameExcluded(n.strName)) { ++f->nPatternSkipped; return true; }
+                if (f->NameExcluded(n.strName)) { f->NotePatternSkip(n.strName); return true; }
                 return false;
             };
         pWpd->EnumerateFiles(item.strObjectId, item.strName,
@@ -353,7 +359,12 @@ std::vector<FlatFile> CCopyJob::ExpandItem(const CSourceItem& item, CWpdHelper* 
                 bool byName = !byPath && f->NameExcluded(CString(it->path().filename().c_str()));
                 if (byPath || byName)
                 {
-                    if (byName) ++f->nPatternSkipped;
+                    if (byName)
+                    {
+                        std::error_code ec3;
+                        fs::path r = fs::relative(it->path(), root, ec3);
+                        f->NotePatternSkip(CString((baseName / r).c_str()));
+                    }
                     if (it->is_directory(ec2)) it.disable_recursion_pending();
                     continue;
                 }
@@ -425,15 +436,11 @@ std::vector<FlatFile> CCopyJob::BuildFileList(const CCopyTask& t, CWpdHelper* pW
                            : LocalKey(x.strLocalPath.IsEmpty() ? x.strObjectId : x.strLocalPath));
     for (auto& p : t.src.excludePatterns)
     {
-        try
-        {
-            f.patterns.emplace_back(std::wstring(p.GetString()),
-                                    std::regex_constants::ECMAScript | std::regex_constants::icase);
-        }
-        catch (const std::regex_error&)
-        {
+        std::wregex re;
+        if (NamePattern::Compile(std::wstring(p.GetString()), re))
+            f.patterns.push_back(re);
+        else
             PostError(_T("Invalid exclusion pattern ignored: ") + p);
-        }
     }
     f.bCutoff = ComputeCutoff(t.nModifiedWithin, t.strModifiedSince, f.ftCutoff);
     if (t.nModifiedWithin == MODIFIED_SINCE && !f.bCutoff)
@@ -453,6 +460,14 @@ std::vector<FlatFile> CCopyJob::BuildFileList(const CCopyTask& t, CWpdHelper* pW
         s.Format(_T("  %d file(s)/folder(s) matched an exclusion pattern and were skipped"),
                  f.nPatternSkipped);
         PostLog(s);
+        for (auto& name : f.patternSamples)
+            PostLog(_T("    excluded: ") + name);
+        if (f.nPatternSkipped > (int)f.patternSamples.size())
+        {
+            CString more;
+            more.Format(_T("    \u2026 and %d more"), f.nPatternSkipped - (int)f.patternSamples.size());
+            PostLog(more);
+        }
     }
     if (f.nOlderSkipped > 0)
     {

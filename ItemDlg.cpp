@@ -529,15 +529,12 @@ void CItemDlg::OnOK()
     ReadExclusionBox();
     for (auto& p : m_item.src.excludePatterns)
     {
-        try
+        std::wregex re;
+        if (!NamePattern::Compile(std::wstring(p.GetString()), re))
         {
-            std::wregex re(std::wstring(p.GetString()),
-                           std::regex_constants::ECMAScript | std::regex_constants::icase);
-        }
-        catch (const std::regex_error&)
-        {
-            MessageBox(_T("This exclusion is not a valid regular expression:\n\n  ") + p +
-                       _T("\n\nPut exact paths in double quotes, e.g. \"DCIM\\a3\"."),
+            MessageBox(_T("This exclusion is not a valid pattern:\n\n  ") + p +
+                       _T("\n\nUse a regular expression (e.g. A.*B) or wildcards (e.g. *.tmp).")
+                       _T("\nPut exact paths in double quotes, e.g. \"DCIM\\a3\"."),
                        _T("Exclusion"), MB_ICONWARNING);
             m_editExcl.SetFocus();
             return;
