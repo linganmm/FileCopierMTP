@@ -69,11 +69,14 @@ void CLXFreeBackView::OnDraw(CDC* /*pDC*/)
 
 BOOL CLXFreeBackView::OnEraseBkgnd(CDC* pDC)
 {
-    // Only the "Select all" strip is visible; the list paints the rest
+    // Only the "Select all" strip is visible; the list paints the rest.
+    // A sunken line along its top separates it from the toolbar.
     CRect rc;
     GetClientRect(&rc);
     rc.bottom = rc.top + m_headerH;
     pDC->FillSolidRect(rc, ::GetSysColor(COLOR_BTNFACE));
+    pDC->FillSolidRect(0, 0, rc.Width(), 1, ::GetSysColor(COLOR_3DSHADOW));
+    pDC->FillSolidRect(0, 1, rc.Width(), 1, ::GetSysColor(COLOR_3DHIGHLIGHT));
     return TRUE;
 }
 
@@ -95,7 +98,7 @@ int CLXFreeBackView::OnCreate(LPCREATESTRUCT lpCreateStruct)
     ncm.cbSize = sizeof(ncm);
     ::SystemParametersInfo(SPI_GETNONCLIENTMETRICS, sizeof(ncm), &ncm, 0);
     m_font.CreateFontIndirect(&ncm.lfMessageFont);
-    m_headerH = max(20, (int)(-ncm.lfMessageFont.lfHeight) + 14);
+    m_headerH = max(22, (int)(-ncm.lfMessageFont.lfHeight) + 16);   // + separator line
     if (!m_chkAll.Create(_T("Select all"), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_3STATE,
                          CRect(0, 0, 0, 0), this, IDC_CHK_SELECT_ALL))
         return -1;
@@ -111,7 +114,7 @@ void CLXFreeBackView::OnSize(UINT nType, int cx, int cy)
     {
         // line the box up with the row checkboxes (list border + padding)
         int x = ::GetSystemMetrics(SM_CXEDGE) + m_list.GetCheckboxLeft();
-        m_chkAll.MoveWindow(x, 2, max(0, min(cx - x, 200)), m_headerH - 4);
+        m_chkAll.MoveWindow(x, 4, max(0, min(cx - x, 200)), m_headerH - 6);  // below the line
     }
     if (m_list.GetSafeHwnd())
         m_list.MoveWindow(0, m_headerH, cx, max(0, cy - m_headerH));

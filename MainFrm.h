@@ -15,6 +15,7 @@ public:
 protected:
     CStatusBar m_wndStatusBar;
     CToolBar   m_wndToolBar;            // Unload / Remove / Run
+    CImageList m_tbImages;              // toolbar icons with transparent background
 
     afx_msg int  OnCreate(LPCREATESTRUCT lpCreateStruct);
     afx_msg void OnClose();

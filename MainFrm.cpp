@@ -53,6 +53,17 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
         TRACE0("Failed to create toolbar\n");
         return -1;
     }
+    // Icons through an image list whose mask makes the bitmap's grey
+    // background (RGB 192,192,192) transparent: themed toolbars don't paint
+    // that grey, so without the mask it shows as a box behind each icon.
+    CBitmap bmpIcons;
+    if (bmpIcons.LoadBitmap(IDR_MAINFRAME) &&
+        m_tbImages.Create(16, 15, ILC_COLOR24 | ILC_MASK, 3, 0))
+    {
+        m_tbImages.Add(&bmpIcons, RGB(192, 192, 192));
+        m_wndToolBar.GetToolBarCtrl().SetImageList(&m_tbImages);
+    }
+
     m_wndToolBar.SetButtonText(0, _T("Unload"));
     m_wndToolBar.SetButtonText(1, _T("Remove"));
     m_wndToolBar.SetButtonText(2, _T("Run"));
