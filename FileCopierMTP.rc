@@ -127,8 +127,6 @@ BEGIN
         MENUITEM "&New Backup Plan...\tCtrl+N",  ID_FILE_NEW_PLAN
         MENUITEM "&Load Backup Plan...\tCtrl+O", ID_FILE_LOAD_PLAN
         MENUITEM SEPARATOR
-        MENUITEM "&Universal File Copier...",    ID_FILE_QUICK_COPY
-        MENUITEM SEPARATOR
         MENUITEM "E&xit",                        ID_APP_EXIT
     END
     POPUP "&Tool"
