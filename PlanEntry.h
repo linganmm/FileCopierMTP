@@ -11,6 +11,7 @@ struct CPlanEntry
 
     std::shared_ptr<CCopyJob> job;     // current / last run
     bool    bRunning = false;          // set on Run, cleared when WM_COPY_DONE arrives
+    bool    bQueued  = false;          // waiting in the Run queue
     int     nPercent = 0;              // overall progress of the current run
     CString strStatus;                 // e.g. "Item 1/2 - copying 12 of 240"
     CString strCurrentFile;

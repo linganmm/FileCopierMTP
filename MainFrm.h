@@ -14,6 +14,7 @@ public:
 
 protected:
     CStatusBar m_wndStatusBar;
+    CToolBar   m_wndToolBar;            // Unload / Remove / Run
 
     afx_msg int  OnCreate(LPCREATESTRUCT lpCreateStruct);
     afx_msg void OnClose();

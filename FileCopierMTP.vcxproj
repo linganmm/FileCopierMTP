@@ -153,6 +153,7 @@
   </ItemGroup>
   <ItemGroup>
     <Image Include="res\LXFreeBack.ico" />
+    <Image Include="res\Toolbar.bmp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

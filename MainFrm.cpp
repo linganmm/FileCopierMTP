@@ -45,6 +45,27 @@ int CMainFrame::OnCreate(LPCREATESTRUCT lpCreateStruct)
     if (CFrameWnd::OnCreate(lpCreateStruct) == -1)
         return -1;
 
+    // Toolbar with text labels next to the icons
+    if (!m_wndToolBar.CreateEx(this, TBSTYLE_FLAT | TBSTYLE_LIST,
+                               WS_CHILD | WS_VISIBLE | CBRS_TOP | CBRS_TOOLTIPS | CBRS_FLYBY) ||
+        !m_wndToolBar.LoadToolBar(IDR_MAINFRAME))
+    {
+        TRACE0("Failed to create toolbar\n");
+        return -1;
+    }
+    m_wndToolBar.SetButtonText(0, _T("Unload"));
+    m_wndToolBar.SetButtonText(1, _T("Remove"));
+    m_wndToolBar.SetButtonText(2, _T("Run"));
+    CRect rcButton(0, 0, 0, 0);
+    for (int i = 0; i < 3; ++i)
+    {
+        CRect rc;
+        m_wndToolBar.GetItemRect(i, &rc);
+        rcButton.right  = max((int)rcButton.right,  rc.Width());
+        rcButton.bottom = max((int)rcButton.bottom, rc.Height());
+    }
+    m_wndToolBar.SetSizes(CSize(rcButton.right, rcButton.bottom), CSize(16, 15));
+
     if (!m_wndStatusBar.Create(this) ||
         !m_wndStatusBar.SetIndicators(indicators, sizeof(indicators) / sizeof(UINT)))
     {

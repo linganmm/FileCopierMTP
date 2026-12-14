@@ -110,6 +110,16 @@ END
 
 IDR_MAINFRAME ICON "res\\LXFreeBack.ico"
 
+// Toolbar: Unload / Remove / Run (act on the checked plans)
+IDR_MAINFRAME BITMAP "res\\Toolbar.bmp"
+
+IDR_MAINFRAME TOOLBAR 16, 15
+BEGIN
+    BUTTON      ID_TOOL_UNLOAD_PLAN
+    BUTTON      ID_TOOL_REMOVE_PLAN
+    BUTTON      ID_TOOL_RUN_PLAN
+END
+
 IDR_MAINFRAME MENU
 BEGIN
     POPUP "&File"
@@ -124,9 +134,9 @@ BEGIN
     POPUP "&Tool"
     BEGIN
         MENUITEM "&Edit",                        ID_TOOL_EDIT_PLAN
-        MENUITEM "&Unload",                      ID_TOOL_UNLOAD_PLAN
-        MENUITEM "Re&move",                      ID_TOOL_REMOVE_PLAN
-        MENUITEM "&Run",                         ID_TOOL_RUN_PLAN
+        MENUITEM "&Unload\tCtrl+U",              ID_TOOL_UNLOAD_PLAN
+        MENUITEM "Re&move\tDel",                 ID_TOOL_REMOVE_PLAN
+        MENUITEM "&Run\tF5",                     ID_TOOL_RUN_PLAN
         MENUITEM "&Status",                      ID_TOOL_STATUS_PLAN
     END
     POPUP "&Help"
@@ -139,6 +149,9 @@ IDR_MAINFRAME ACCELERATORS
 BEGIN
     "N", ID_FILE_NEW_PLAN,  VIRTKEY, CONTROL, NOINVERT
     "O", ID_FILE_LOAD_PLAN, VIRTKEY, CONTROL, NOINVERT
+    "U",       ID_TOOL_UNLOAD_PLAN, VIRTKEY, CONTROL, NOINVERT
+    VK_DELETE, ID_TOOL_REMOVE_PLAN, VIRTKEY, NOINVERT
+    VK_F5,     ID_TOOL_RUN_PLAN,    VIRTKEY, NOINVERT
 END
 
 STRINGTABLE
@@ -160,9 +173,9 @@ END
 STRINGTABLE
 BEGIN
     ID_TOOL_EDIT_PLAN       "Edit the selected backup plan\nEdit"
-    ID_TOOL_UNLOAD_PLAN     "Remove the selected plan from the list (its file is kept)\nUnload"
-    ID_TOOL_REMOVE_PLAN     "Delete the selected plan from the list and from disk\nRemove"
-    ID_TOOL_RUN_PLAN        "Run the selected backup plan, or stop it while it runs\nRun"
+    ID_TOOL_UNLOAD_PLAN     "Remove the checked plans from the list (their files are kept)\nUnload checked plans (Ctrl+U)"
+    ID_TOOL_REMOVE_PLAN     "Delete the checked plans from the list and from disk\nRemove checked plans (Del)"
+    ID_TOOL_RUN_PLAN        "Run the checked plans one by one, top-down; press again to stop\nRun checked plans (F5)"
     ID_TOOL_STATUS_PLAN     "Show the progress and log of the selected plan\nStatus"
 END
 

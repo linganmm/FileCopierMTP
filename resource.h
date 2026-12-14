@@ -108,6 +108,7 @@
 
 // ── Main view ────────────────────────────────────────────────────────────────
 #define IDC_PLAN_LIST               4201
+#define IDC_CHK_SELECT_ALL          4202   // "Select all" above the plan list
 
 // ── Commands ─────────────────────────────────────────────────────────────────
 #define ID_FILE_NEW_PLAN            32771
@@ -126,6 +127,8 @@
 #define WM_ACTIONLIST_SELCHANGE     (WM_USER + 201)
 //    wParam = row, lParam = HWND of the list
 #define WM_ACTIONLIST_DBLCLK        (WM_USER + 202)
+//    wParam = row whose checkbox was clicked, lParam = HWND of the list
+#define WM_ACTIONLIST_CHECK         (WM_USER + 203)
 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS

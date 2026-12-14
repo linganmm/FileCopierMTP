@@ -13,6 +13,7 @@
 //    WM_ACTIONLIST_BUTTON     wParam = MAKEWPARAM(row, button)   (posted)
 //    WM_ACTIONLIST_SELCHANGE  wParam = row or -1                 (sent)
 //    WM_ACTIONLIST_DBLCLK     wParam = row                       (sent)
+//    WM_ACTIONLIST_CHECK      wParam = row (its checkbox was clicked) (posted)
 //    lParam is always the list's HWND.
 // ─────────────────────────────────────────────────────────────────────────────
 class CActionList : public CWnd
@@ -27,6 +28,15 @@ public:
     void SetButtonLabels(const std::vector<CString>& labels);
     // Text shown when the list has no rows.
     void SetEmptyText(const CString& text);
+    // Shows a checkbox in front of every row; call before adding rows.
+    void EnableCheckboxes(bool bEnable) { m_bChecks = bEnable; }
+
+    bool GetCheck(int row) const;
+    void SetCheck(int row, bool bCheck);
+    void SetAllChecks(bool bCheck);
+    int  GetCheckedCount() const;
+    std::vector<int> GetCheckedRows() const;   // top-down order
+    int  GetCheckboxLeft() const { return m_pad; }   // x of the row checkboxes
 
     int  GetCount() const { return (int)m_rows.size(); }
     int  AddRow(const CString& title, const CString& subtitle);
@@ -76,6 +86,7 @@ private:
         CString tip;
         std::vector<std::unique_ptr<CButton>> buttons;
         std::unique_ptr<CProgressCtrl>        progress;
+        std::unique_ptr<CButton>              check;
         ~Row();
     };
 
@@ -97,6 +108,8 @@ private:
     int  m_btnW    = 64;
     int  m_btnH    = 24;
     int  m_scroll  = 0;
+    bool m_bChecks = false;
+    int  m_checkW  = 16;
     int  m_sel     = -1;
     UINT m_nextId  = 100;
 
@@ -107,6 +120,7 @@ private:
     void    ScrollTo(int pos);
     CRect   RowRect(int row) const;           // client coordinates
     int     ButtonsLeft() const;              // x where the button block starts
+    int     TextLeft() const;                 // x where the row text starts
     int     HitRow(CPoint pt) const;
     int     MaxScroll() const;
 };

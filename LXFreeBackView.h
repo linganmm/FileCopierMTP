@@ -4,6 +4,8 @@
 #include "LXFreeBackDoc.h"
 #include "ActionList.h"
 
+#include <deque>
+
 // ─────────────────────────────────────────────────────────────────────────────
 //  The LXFreeBack main view: the list of loaded backup plans, each with
 //  Edit / Unload / Remove / Run / Status buttons.  The same five actions are
@@ -56,6 +58,8 @@ protected:
 
     afx_msg LRESULT OnListButton(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnListDblClk(WPARAM wParam, LPARAM lParam);
+    afx_msg LRESULT OnListCheck(WPARAM wParam, LPARAM lParam);
+    afx_msg void    OnSelectAll();
 
     afx_msg LRESULT OnCopyProgress(WPARAM wParam, LPARAM lParam);
     afx_msg LRESULT OnCopyConflict(WPARAM wParam, LPARAM lParam);
@@ -66,9 +70,19 @@ protected:
     DECLARE_MESSAGE_MAP()
 
 private:
-    enum { BTN_EDIT = 0, BTN_UNLOAD, BTN_REMOVE, BTN_RUN, BTN_STATUS };
+    enum { BTN_EDIT = 0, BTN_STATUS };
 
     CActionList m_list;
+    CButton     m_chkAll;               // "Select all" above the list
+    CFont       m_font;
+    int         m_headerH = 0;
+
+    // Run queue: checked plans run one after another, top-down
+    std::deque<std::weak_ptr<CPlanEntry>> m_runQueue;
+    std::shared_ptr<CPlanEntry>           m_current;   // plan the queue is running
+    bool        m_bBatch = false;       // a Run is in progress (Run acts as Stop)
+    int         m_nBatchDone = 0;
+    bool        m_bStopRequested = false;
     bool        m_bClosing = false;
     bool        m_bRestoring = false;   // don't rewrite the session while reading it
 
@@ -85,10 +99,17 @@ private:
     void SetStatusText(const CString& text);
 
     void EditPlan(int index);
-    void UnloadPlan(int index);
-    void RemovePlan(int index);
-    void RunPlan(int index);
     void ShowStatus(int index);
+
+    // Unload / Remove / Run act on the checked plans
+    void UnloadChecked();
+    void RemoveChecked();
+    void RunChecked();
+    void StopBatch();
+    void StartNextQueued();
+    bool StartPlan(const std::shared_ptr<CPlanEntry>& e);
+    void UpdateSelectAll();
+    bool IsBusy(int index) const;       // running or waiting in the queue
 
     static CString DateTimeNow();    // "2026-10-26 17:05:03"
 };

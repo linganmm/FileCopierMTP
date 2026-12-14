@@ -24,6 +24,7 @@ CActionList::Row::~Row()
     for (auto& b : buttons)
         if (b && b->GetSafeHwnd()) b->DestroyWindow();
     if (progress && progress->GetSafeHwnd()) progress->DestroyWindow();
+    if (check && check->GetSafeHwnd()) check->DestroyWindow();
 }
 
 CActionList::CActionList() {}
@@ -95,6 +96,7 @@ void CActionList::InitFontsAndMetrics(CWnd* pParent)
     widest = max(widest, (int)dc.GetTextExtent(_T("Status")).cx);
     m_btnW = widest + 2 * m_lineH;
     dc.SelectObject(pOld);
+    m_checkW = ::GetSystemMetrics(SM_CXMENUCHECK) + 4;
 
     m_rowH = max(2 * m_lineH + 2 * m_pad + 4, m_btnH + 2 * m_pad);
 }
@@ -119,6 +121,12 @@ void CActionList::SetEmptyText(const CString& text)
 
 void CActionList::CreateRowControls(Row& r)
 {
+    if (m_bChecks)
+    {
+        r.check = std::make_unique<CButton>();
+        r.check->Create(_T(""), WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX,
+                        CRect(0, 0, m_checkW, m_checkW), this, m_nextId++);
+    }
     for (auto& label : m_labels)
     {
         auto b = std::make_unique<CButton>();
@@ -214,6 +222,37 @@ void CActionList::SetButtonText(int row, int button, const CString& text)
     if (cur != text) btns[button]->SetWindowText(text);
 }
 
+bool CActionList::GetCheck(int row) const
+{
+    if (row < 0 || row >= GetCount() || !m_rows[row]->check) return false;
+    return m_rows[row]->check->GetCheck() == BST_CHECKED;
+}
+
+void CActionList::SetCheck(int row, bool bCheck)
+{
+    if (row < 0 || row >= GetCount() || !m_rows[row]->check) return;
+    m_rows[row]->check->SetCheck(bCheck ? BST_CHECKED : BST_UNCHECKED);
+}
+
+void CActionList::SetAllChecks(bool bCheck)
+{
+    for (int i = 0; i < GetCount(); ++i) SetCheck(i, bCheck);
+}
+
+int CActionList::GetCheckedCount() const
+{
+    int n = 0;
+    for (int i = 0; i < GetCount(); ++i) if (GetCheck(i)) ++n;
+    return n;
+}
+
+std::vector<int> CActionList::GetCheckedRows() const
+{
+    std::vector<int> rows;
+    for (int i = 0; i < GetCount(); ++i) if (GetCheck(i)) rows.push_back(i);
+    return rows;
+}
+
 void CActionList::SetRowTip(int row, const CString& tip)
 {
     if (row < 0 || row >= GetCount()) return;
@@ -304,6 +343,11 @@ int CActionList::ButtonsLeft() const
     return max(m_pad + 4 * m_lineH, (int)rc.right - m_pad - width);
 }
 
+int CActionList::TextLeft() const
+{
+    return m_bChecks ? m_pad + m_checkW + m_gap : m_pad;
+}
+
 int CActionList::MaxScroll() const
 {
     CRect rc;
@@ -325,7 +369,8 @@ void CActionList::Layout()
 
     int left = ButtonsLeft();
     int count = 0;
-    for (auto& r : m_rows) count += (int)r->buttons.size() + (r->progress ? 1 : 0);
+    for (auto& r : m_rows)
+        count += (int)r->buttons.size() + (r->progress ? 1 : 0) + (r->check ? 1 : 0);
     if (count == 0) { Invalidate(); return; }
 
     HDWP hdwp = ::BeginDeferWindowPos(count);
@@ -342,9 +387,13 @@ void CActionList::Layout()
                                         SWP_NOZORDER | SWP_NOACTIVATE);
             x += m_btnW + m_gap;
         }
+        if (r.check && hdwp)
+            hdwp = ::DeferWindowPos(hdwp, r.check->GetSafeHwnd(), nullptr,
+                                    m_pad, rr.top + (m_rowH - m_checkW) / 2, m_checkW, m_checkW,
+                                    SWP_NOZORDER | SWP_NOACTIVATE);
         if (r.progress)
         {
-            int textLeft  = m_pad;
+            int textLeft  = TextLeft();
             int textRight = left - m_pad;
             int barW = max(40, (textRight - textLeft) * 3 / 5);
             int barH = max(8, m_lineH - 4);
@@ -439,14 +488,14 @@ void CActionList::OnPaint()
         if (i == m_sel) dc.FillSolidRect(rr, clrSel);
 
         // Title
-        CRect trc(m_pad, rr.top + m_pad, left - m_pad, rr.top + m_pad + m_lineH);
+        CRect trc(TextLeft(), rr.top + m_pad, left - m_pad, rr.top + m_pad + m_lineH);
         dc.SelectObject(&m_fontBold);
         dc.SetTextColor(clrText);
         dc.DrawText(r.title, trc, DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
 
         // Second line: subtitle or progress caption
         dc.SelectObject(&m_font);
-        CRect src(m_pad, trc.bottom + 4, left - m_pad, trc.bottom + 4 + m_lineH);
+        CRect src(TextLeft(), trc.bottom + 4, left - m_pad, trc.bottom + 4 + m_lineH);
         if (r.bProgress)
         {
             int barW = max(40, (src.Width()) * 3 / 5);
@@ -594,6 +643,11 @@ BOOL CActionList::OnCommand(WPARAM wParam, LPARAM lParam)
         HWND hCtl = (HWND)lParam;
         for (int i = 0; i < GetCount(); ++i)
         {
+            if (m_rows[i]->check && m_rows[i]->check->GetSafeHwnd() == hCtl)
+            {
+                GetParent()->PostMessage(WM_ACTIONLIST_CHECK, (WPARAM)i, (LPARAM)GetSafeHwnd());
+                return TRUE;
+            }
             auto& btns = m_rows[i]->buttons;
             for (int b = 0; b < (int)btns.size(); ++b)
             {
